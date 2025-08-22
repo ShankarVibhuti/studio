@@ -1,3 +1,4 @@
+
 "use server";
 
 import {
@@ -11,6 +12,8 @@ import users from '@/lib/users.json';
 import workouts from '@/lib/workouts.json';
 import { promises as fs } from 'fs';
 import path from 'path';
+import { checkAchievements, type Achievement } from "@/lib/achievements";
+
 
 const workoutFormSchema = z.object({
   workoutType: z.string().min(1, "Workout type is required."),
@@ -139,4 +142,11 @@ export async function signupAction(data: z.infer<typeof signupSchema>) {
         console.error("Failed to write to users.json", error);
         return { success: false, error: "Failed to create account. Please try again." };
     }
+}
+
+
+export async function getAchievementsAction(userId: number): Promise<Achievement[]> {
+    const allWorkouts = await getWorkouts();
+    const userWorkouts = allWorkouts.filter(w => w.userId === userId);
+    return checkAchievements(userWorkouts);
 }

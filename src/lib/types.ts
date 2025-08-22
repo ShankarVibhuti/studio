@@ -1,6 +1,8 @@
+
 import { z } from 'zod';
 import type { RecoveryPlanOutput } from '@/ai/flows/generate-recovery-plan';
 import type { WorkoutSuggestionOutput as WSO } from '@/ai/flows/suggest-workouts';
+import type { Achievement as A } from './achievements';
 
 
 export const WorkoutFormSchema = z.object({
@@ -14,6 +16,6 @@ export type WorkoutFormValues = z.infer<typeof WorkoutFormSchema>;
 
 export type { RecoveryPlanOutput } from '@/ai/flows/generate-recovery-plan';
 export type WorkoutSuggestionOutput = WSO;
-
+export type Achievement = A;
 
 export type RecoveryPlanInput = z.infer<typeof WorkoutFormSchema>;

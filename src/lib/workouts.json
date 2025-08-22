@@ -62,5 +62,38 @@
         }
       ]
     }
+  },
+  {
+    "userId": 1,
+    "date": "2025-08-22T12:37:14.123Z",
+    "input": {
+      "workoutType": "Badminton",
+      "duration": 90,
+      "intensity": "high",
+      "feeling": "highly fatigued, feeling sleepy. sweated a lot. "
+    },
+    "plan": {
+      "additionalTips": [
+        "Prioritize sleep tonight. Aim for 8-9 hours to allow your body to fully recover.",
+        "Engage in light activity tomorrow, such as a walk, to promote blood flow and reduce muscle soreness.",
+        "Consider a warm bath with Epsom salts to further relax your muscles and promote recovery."
+      ],
+      "hydrationAdvice": "Replenish fluids by drinking at least 500ml of water with electrolytes over the next few hours to restore lost fluids and minerals through sweat. Continue sipping water throughout the evening.",
+      "snackSuggestion": "A smoothie made with banana, spinach, protein powder, and almond milk will provide carbohydrates for glycogen replenishment, protein for muscle repair, and essential vitamins and minerals.",
+      "stretches": [
+        {
+          "description": "Lie on your back with knees bent and feet flat on the floor. Gently rotate both knees to one side, feeling a stretch in your lower back and hips. Hold for 30 seconds, then repeat on the other side.",
+          "name": "Supine Spinal Twist"
+        },
+        {
+          "description": "Stand with feet shoulder-width apart. Clasp your hands behind your back and gently straighten your arms, lifting your chest and stretching your shoulders. Hold for 30 seconds.",
+          "name": "Chest Stretch"
+        },
+        {
+          "description": "Sit on the floor with the soles of your feet together, allowing your knees to fall open to the sides. Gently lean forward from your hips, feeling a stretch in your inner thighs and groin. Hold for 30 seconds.",
+          "name": "Butterfly Stretch"
+        }
+      ]
+    }
   }
 ]

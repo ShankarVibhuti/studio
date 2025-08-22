@@ -19,16 +19,18 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Activity, Dumbbell, Flame, HeartPulse, Lightbulb, Loader2, Zap } from "lucide-react";
+import { Activity, Dumbbell, Flame, HeartPulse, Lightbulb, Loader2, Zap, Award, Trophy, Star, Medal } from "lucide-react";
 import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
-import { getWorkoutsAction, getWorkoutSuggestionsAction } from "../actions";
+import { getWorkoutsAction, getWorkoutSuggestionsAction, getAchievementsAction } from "../actions";
 import { format, formatDistanceToNow, parseISO } from "date-fns";
 import type { RecoveryPlanInput, WorkoutSuggestionOutput } from "@/lib/types";
+import type { Achievement } from "@/lib/achievements";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 
 type WorkoutEntry = {
@@ -48,6 +50,7 @@ export default function DashboardPage() {
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [workouts, setWorkouts] = useState<WorkoutEntry[]>([]);
   const [suggestions, setSuggestions] = useState<WorkoutSuggestionOutput['suggestions']>([]);
+  const [achievements, setAchievements] = useState<Achievement[]>([]);
   const [loading, setLoading] = useState(true);
   const [suggestionError, setSuggestionError] = useState<string | null>(null);
 
@@ -66,12 +69,14 @@ export default function DashboardPage() {
   
   const fetchData = async (userId: number) => {
     setLoading(true);
-    const [fetchedWorkouts, suggestionsResult] = await Promise.all([
+    const [fetchedWorkouts, suggestionsResult, fetchedAchievements] = await Promise.all([
         getWorkoutsAction(userId),
-        getWorkoutSuggestionsAction(userId)
+        getWorkoutSuggestionsAction(userId),
+        getAchievementsAction(userId)
     ]);
     
     setWorkouts(fetchedWorkouts);
+    setAchievements(fetchedAchievements);
 
     if (suggestionsResult.success) {
         setSuggestions(suggestionsResult.suggestions.suggestions);
@@ -114,6 +119,14 @@ export default function DashboardPage() {
       </div>
     );
   }
+  
+  const iconMap: Record<string, React.ElementType> = {
+    'First Workout!': Award,
+    '5 Workouts!': Medal,
+    '10 Workouts!': Trophy,
+    'High Flyer': Flame,
+    'Zen Master': Star,
+  };
 
   return (
     <div className="container mx-auto max-w-7xl p-4 py-8 md:p-8">
@@ -162,6 +175,49 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
       </div>
+
+       <Card className="mt-6">
+            <CardHeader>
+                <CardTitle>Achievements</CardTitle>
+                <CardDescription>Badges you've earned from your hard work.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                {achievements.length > 0 ? (
+                <TooltipProvider>
+                    <div className="flex flex-wrap gap-4">
+                        {achievements.map((badge) => {
+                             const Icon = iconMap[badge.name] || Award;
+                             return (
+                                <Tooltip key={badge.name}>
+                                    <TooltipTrigger>
+                                        <div className="flex flex-col items-center gap-2">
+                                            <div className="p-3 rounded-full bg-primary/10 border-2 border-primary/20">
+                                                <Icon className="h-8 w-8 text-primary" />
+                                            </div>
+                                            <p className="text-xs font-medium text-muted-foreground">{badge.name}</p>
+                                        </div>
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        <p>{badge.description}</p>
+                                    </TooltipContent>
+                                </Tooltip>
+                             )
+                        })}
+                    </div>
+                </TooltipProvider>
+                ) : (
+                     <div className="flex flex-col items-center justify-center h-40 text-center border-2 border-dashed rounded-lg">
+                        <Award className="w-10 h-10 text-muted-foreground/50 mb-2" />
+                        <p className="font-semibold text-muted-foreground">
+                            No badges yet!
+                        </p>
+                        <p className="text-sm text-muted-foreground/80 max-w-xs">
+                             Keep logging your workouts to start earning badges.
+                        </p>
+                    </div>
+                )}
+            </CardContent>
+        </Card>
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 mt-6">
         <Card className="xl:col-span-2">

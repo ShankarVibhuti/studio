@@ -14,7 +14,8 @@ export default function Header() {
 
   useEffect(() => {
     if (typeof window !== "undefined") {
-      setIsLoggedIn(localStorage.getItem("loggedIn") === "true");
+      const loggedInStatus = localStorage.getItem("loggedIn") === "true";
+      setIsLoggedIn(loggedInStatus);
     }
   }, [pathname]);
 
@@ -25,7 +26,7 @@ export default function Header() {
     router.push("/login");
   };
 
-  const showAuthButtons = !isLoggedIn && pathname !== '/login' && pathname !== '/signup';
+  const isAuthPage = pathname === '/login' || pathname === '/signup';
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -43,23 +44,21 @@ export default function Header() {
           </Link>
         </nav>
         <div className="flex items-center gap-2">
-          {isLoggedIn ? (
+          {isLoggedIn && !isAuthPage ? (
             <Button variant="outline" onClick={handleLogout}>
               <LogOut className="mr-2 h-4 w-4" />
               Logout
             </Button>
-          ) : (
-            showAuthButtons && (
-              <>
-                <Button variant="outline" asChild>
-                  <Link href="/login">Login</Link>
-                </Button>
-                <Button asChild>
-                  <Link href="/signup">Sign Up</Link>
-                </Button>
-              </>
-            )
-          )}
+          ) : !isLoggedIn && !isAuthPage ? (
+            <>
+              <Button variant="outline" asChild>
+                <Link href="/login">Login</Link>
+              </Button>
+              <Button asChild>
+                <Link href="/signup">Sign Up</Link>
+              </Button>
+            </>
+          ) : null}
         </div>
       </div>
     </header>

@@ -1,6 +1,8 @@
 
 "use client";
 
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Card,
   CardContent,
@@ -17,7 +19,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Activity, Flame, HeartPulse, Zap } from "lucide-react";
+import { Activity, Flame, HeartPulse, Loader2, Zap } from "lucide-react";
 import {
   ChartContainer,
   ChartTooltip,
@@ -49,6 +51,28 @@ const recentWorkouts = [
 ];
 
 export default function DashboardPage() {
+  const router = useRouter();
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const loggedIn = localStorage.getItem("loggedIn") === "true";
+      if (!loggedIn) {
+        router.replace("/login");
+      } else {
+        setIsCheckingAuth(false);
+      }
+    }
+  }, [router]);
+  
+  if (isCheckingAuth) {
+    return (
+      <div className="flex min-h-[calc(100vh-theme(spacing.14))] items-center justify-center">
+        <Loader2 className="h-16 w-16 animate-spin text-primary" />
+      </div>
+    );
+  }
+
   return (
     <div className="container mx-auto max-w-7xl p-4 py-8 md:p-8">
       <h1 className="text-3xl font-bold font-headline mb-6">Dashboard</h1>

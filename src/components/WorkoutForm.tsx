@@ -48,6 +48,7 @@ export default function WorkoutForm({
       duration: 30,
       intensity: "medium",
       feeling: "",
+      mood: "neutral",
     },
   });
 
@@ -126,7 +127,7 @@ export default function WorkoutForm({
           name="feeling"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>How are you feeling?</FormLabel>
+              <FormLabel>How are you feeling physically?</FormLabel>
               <FormControl>
                 <Textarea
                   placeholder="e.g., A bit sore in my legs, but energized."
@@ -134,6 +135,32 @@ export default function WorkoutForm({
                   {...field}
                 />
               </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="mood"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>What's your post-workout mood?</FormLabel>
+               <Select
+                  onValueChange={field.onChange}
+                  defaultValue={field.value}
+                >
+                  <FormControl>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select your mood" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    <SelectItem value="neutral">Neutral</SelectItem>
+                    <SelectItem value="happy">Happy</SelectItem>
+                    <SelectItem value="calm">Calm</SelectItem>
+                    <SelectItem value="stressed">Stressed</SelectItem>
+                  </SelectContent>
+                </Select>
               <FormMessage />
             </FormItem>
           )}

@@ -20,6 +20,7 @@ const workoutFormSchema = z.object({
   duration: z.coerce.number().positive("Duration must be a positive number."),
   intensity: z.enum(["low", "medium", "high"]),
   feeling: z.string().min(1, "Feeling is required."),
+  mood: z.enum(['stressed', 'neutral', 'happy', 'calm']),
 });
 
 export type WorkoutEntry = {

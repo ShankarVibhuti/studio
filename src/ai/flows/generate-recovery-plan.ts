@@ -15,7 +15,8 @@ const RecoveryPlanInputSchema = z.object({
   workoutType: z.string().describe('The type of workout performed (e.g., running, yoga, weightlifting).'),
   duration: z.number().describe('The duration of the workout in minutes.'),
   intensity: z.string().describe('The intensity of the workout (e.g., low, medium, high).'),
-  feeling: z.string().describe('How the user is feeling after the workout (e.g., sore, tired, energized).'),
+  feeling: z.string().describe('How the user is feeling physically after the workout (e.g., sore, tired, energized).'),
+  mood: z.string().describe("The user's post-workout mood (e.g., stressed, happy, calm, neutral)."),
 });
 export type RecoveryPlanInput = z.infer<typeof RecoveryPlanInputSchema>;
 
@@ -29,7 +30,7 @@ const RecoveryPlanOutputSchema = z.object({
   ).describe('A list of recommended stretches.'),
   snackSuggestion: z.string().describe('A suggestion for a post-workout snack.'),
   hydrationAdvice: z.string().describe('Advice on how to hydrate after the workout.'),
-  additionalTips: z.array(z.string()).describe('Additional recovery tips (e.g., rest, sleep, mindfulness).'),
+  additionalTips: z.array(z.string()).describe('Additional recovery tips including at least one mental wellness or relaxation activity based on their mood (e.g., meditation, deep breathing, journaling).'),
 });
 export type RecoveryPlanOutput = z.infer<typeof RecoveryPlanOutputSchema>;
 
@@ -46,14 +47,15 @@ const recoveryPlanPrompt = ai.definePrompt({
 Type: {{{workoutType}}}
 Duration: {{{duration}}} minutes
 Intensity: {{{intensity}}}
-Feeling: {{{feeling}}}
+Feeling (Physical): {{{feeling}}}
+Mood (Mental): {{{mood}}}
 
 Generate a personalized recovery plan with the following components:
 
 *   2-3 specific stretching or mobility exercises (with descriptions).
 *   A post-workout snack suggestion.
 *   Hydration advice.
-*   Additional tips (rest/sleep, mindfulness, relaxation, etc.).
+*   Additional tips: Include general tips (like rest/sleep) AND one specific mental wellness/relaxation recommendation (like meditation, breathing, journaling) tailored to the user's stated mood.
 
 Output should be structured according to the schema description.`, 
 });

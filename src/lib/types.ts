@@ -10,6 +10,7 @@ export const WorkoutFormSchema = z.object({
   duration: z.coerce.number().min(1, { message: 'Duration must be at least 1 minute.' }),
   intensity: z.enum(['low', 'medium', 'high'], { message: 'Please select an intensity.' }),
   feeling: z.string().min(10, { message: 'Please describe how you feel in at least 10 characters.' }),
+  mood: z.enum(['stressed', 'neutral', 'happy', 'calm'], { message: 'Please select your mood.' }),
 });
 
 export type WorkoutFormValues = z.infer<typeof WorkoutFormSchema>;

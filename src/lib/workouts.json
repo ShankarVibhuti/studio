@@ -95,5 +95,73 @@
         }
       ]
     }
+  },
+  {
+    "userId": 1,
+    "date": "2025-08-22T12:45:16.207Z",
+    "input": {
+      "workoutType": "Stretching",
+      "duration": 15,
+      "intensity": "low",
+      "feeling": "Relaxed, ready to work. ",
+      "mood": "happy"
+    },
+    "plan": {
+      "additionalTips": [
+        "Ensure you get 7-9 hours of quality sleep tonight to allow your body to fully recover.",
+        "Gentle walking can promote blood flow and reduce stiffness.",
+        "Practice gratitude journaling. Spend 5-10 minutes writing down things you are grateful for. This can reinforce your positive mood and promote relaxation."
+      ],
+      "hydrationAdvice": "Since you were stretching, replenish with 16-20 ounces of water over the next hour. Consider adding electrolytes if you feel you lost fluids.",
+      "snackSuggestion": "A handful of almonds and a small banana can help replenish energy stores and provide essential nutrients.",
+      "stretches": [
+        {
+          "description": "Lie on your back with knees bent and feet flat. Gently drop both knees to one side, feeling a stretch in your lower back and hips. Hold for 20-30 seconds and repeat on the other side.",
+          "name": "Supine Spinal Twist"
+        },
+        {
+          "description": "Sit with the soles of your feet together and gently pull your heels towards your groin. Allow your knees to fall open to the sides. Gently lean forward, keeping your back straight, until you feel a stretch in your inner thighs and groin. Hold for 20-30 seconds.",
+          "name": "Butterfly Stretch"
+        },
+        {
+          "description": "Stand with feet shoulder-width apart. Clasp your hands behind your back and gently straighten your arms, lifting your hands towards the ceiling. Feel a stretch in your chest and shoulders. Hold for 20-30 seconds.",
+          "name": "Standing Chest Stretch"
+        }
+      ]
+    }
+  },
+  {
+    "userId": 1,
+    "date": "2025-08-22T13:05:10.855Z",
+    "input": {
+      "workoutType": "Running",
+      "duration": 30,
+      "intensity": "high",
+      "feeling": "Tired, legs hurting",
+      "mood": "neutral"
+    },
+    "plan": {
+      "additionalTips": [
+        "Prioritize getting 7-9 hours of sleep tonight to allow your muscles to repair and rebuild.",
+        "Take a warm bath with Epsom salts to soothe sore muscles.",
+        "Since you're feeling neutral, try a short gratitude journaling session. List 3-5 things you appreciate – this can subtly boost your mood and promote a sense of well-being."
+      ],
+      "hydrationAdvice": "Drink 16-20 ounces of water or a sports drink containing electrolytes to replenish fluids lost during your run. Continue to sip water throughout the rest of the day.",
+      "snackSuggestion": "A banana with a tablespoon of peanut butter will provide potassium and protein to help with muscle recovery and energy replenishment.",
+      "stretches": [
+        {
+          "description": "Sit on the ground with one leg extended straight and the other bent with the sole of your foot against your inner thigh. Lean forward from your hips, reaching towards your toes on the extended leg. Hold for 30 seconds and repeat on the other side.",
+          "name": "Seated Hamstring Stretch"
+        },
+        {
+          "description": "Stand facing a wall, placing your hands on the wall at shoulder height. Step one leg back, keeping your heel on the ground and your back leg straight. Lean into the wall until you feel a stretch in your calf. Hold for 30 seconds and repeat on the other side.",
+          "name": "Calf Stretch"
+        },
+        {
+          "description": "Lie on your back and bring one knee towards your chest, gently pulling it closer with your hands. Hold for 30 seconds and repeat with the other leg. Then, bring both knees to your chest and gently rock from side to side to massage your lower back.",
+          "name": "Knee to Chest Stretch"
+        }
+      ]
+    }
   }
 ]

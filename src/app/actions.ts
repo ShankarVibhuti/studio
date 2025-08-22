@@ -3,9 +3,11 @@
 import {
   generateRecoveryPlan,
   type RecoveryPlanInput,
+  type RecoveryPlanOutput,
 } from "@/ai/flows/generate-recovery-plan";
 import { z } from "zod";
 import users from '@/lib/users.json';
+import workouts from '@/lib/workouts.json';
 import { promises as fs } from 'fs';
 import path from 'path';
 
@@ -15,6 +17,14 @@ const workoutFormSchema = z.object({
   intensity: z.enum(["low", "medium", "high"]),
   feeling: z.string().min(1, "Feeling is required."),
 });
+
+type WorkoutEntry = {
+  date: string;
+  input: RecoveryPlanInput;
+  plan: RecoveryPlanOutput;
+}
+
+const workoutsFilePath = path.join(process.cwd(), 'src', 'lib', 'workouts.json');
 
 export async function getRecoveryPlanAction(data: RecoveryPlanInput) {
   const validatedData = workoutFormSchema.safeParse(data);
@@ -28,6 +38,16 @@ export async function getRecoveryPlanAction(data: RecoveryPlanInput) {
 
   try {
     const plan = await generateRecoveryPlan(validatedData.data);
+    
+    // Save the new workout and plan
+    const newWorkout: WorkoutEntry = {
+      date: new Date().toISOString(),
+      input: validatedData.data,
+      plan: plan,
+    }
+    const updatedWorkouts = [...workouts, newWorkout];
+    await fs.writeFile(workoutsFilePath, JSON.stringify(updatedWorkouts, null, 2));
+
     return { success: true, plan };
   } catch (error) {
     console.error(error);
@@ -37,6 +57,13 @@ export async function getRecoveryPlanAction(data: RecoveryPlanInput) {
     };
   }
 }
+
+export async function getWorkoutsAction(): Promise<WorkoutEntry[]> {
+    // For this simple app, we'll return all workouts.
+    // In a real app, you'd filter by the logged-in user.
+    return workouts.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+}
+
 
 const loginSchema = z.object({
     email: z.string().email(),
@@ -64,7 +91,8 @@ export async function signupAction(data: z.infer<typeof signupSchema>) {
     }
 
     const usersFilePath = path.join(process.cwd(), 'src', 'lib', 'users.json');
-    const updatedUsers = [...users, data];
+    const newUser = { email: data.email, password: data.password };
+    const updatedUsers = [...users, newUser];
     
     try {
         await fs.writeFile(usersFilePath, JSON.stringify(updatedUsers, null, 2));

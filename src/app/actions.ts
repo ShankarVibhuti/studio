@@ -5,6 +5,7 @@ import {
   type RecoveryPlanInput,
   type RecoveryPlanOutput,
 } from "@/ai/flows/generate-recovery-plan";
+import { suggestWorkouts, type WorkoutSuggestionOutput } from "@/ai/flows/suggest-workouts";
 import { z } from "zod";
 import users from '@/lib/users.json';
 import workouts from '@/lib/workouts.json';
@@ -78,6 +79,23 @@ export async function getWorkoutsAction(userId: number): Promise<WorkoutEntry[]>
     const allWorkouts = await getWorkouts();
     const userWorkouts = allWorkouts.filter(w => w.userId === userId);
     return userWorkouts.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+}
+
+export async function getWorkoutSuggestionsAction(userId: number): Promise<{success: true, suggestions: WorkoutSuggestionOutput} | {success: false, error: string}> {
+    try {
+        const allWorkouts = await getWorkouts();
+        const userWorkouts = allWorkouts.filter(w => w.userId === userId);
+
+        if(userWorkouts.length < 3){
+            return {success: false, error: "Not enough workout history to generate suggestions. Keep logging!"}
+        }
+        
+        const suggestions = await suggestWorkouts(userWorkouts);
+        return { success: true, suggestions };
+    } catch(error) {
+        console.error("Error generating workout suggestions:", error);
+        return { success: false, error: "Could not generate workout suggestions at this time."};
+    }
 }
 
 

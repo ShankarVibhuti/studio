@@ -19,16 +19,16 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Activity, Flame, HeartPulse, Loader2, Zap } from "lucide-react";
+import { Activity, Dumbbell, Flame, HeartPulse, Lightbulb, Loader2, Zap } from "lucide-react";
 import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
-import { getWorkoutsAction } from "../actions";
+import { getWorkoutsAction, getWorkoutSuggestionsAction } from "../actions";
 import { format, formatDistanceToNow, parseISO } from "date-fns";
-import type { RecoveryPlanInput } from "@/ai/flows/generate-recovery-plan";
+import type { RecoveryPlanInput, WorkoutSuggestionOutput } from "@/lib/types";
 
 
 type WorkoutEntry = {
@@ -47,7 +47,9 @@ export default function DashboardPage() {
   const router = useRouter();
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [workouts, setWorkouts] = useState<WorkoutEntry[]>([]);
-  const [loadingWorkouts, setLoadingWorkouts] = useState(true);
+  const [suggestions, setSuggestions] = useState<WorkoutSuggestionOutput['suggestions']>([]);
+  const [loading, setLoading] = useState(true);
+  const [suggestionError, setSuggestionError] = useState<string | null>(null);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -57,16 +59,27 @@ export default function DashboardPage() {
         router.replace("/login");
       } else {
         setIsCheckingAuth(false);
-        fetchWorkouts(Number(userId));
+        fetchData(Number(userId));
       }
     }
   }, [router]);
   
-  const fetchWorkouts = async (userId: number) => {
-    setLoadingWorkouts(true);
-    const fetchedWorkouts = await getWorkoutsAction(userId);
+  const fetchData = async (userId: number) => {
+    setLoading(true);
+    const [fetchedWorkouts, suggestionsResult] = await Promise.all([
+        getWorkoutsAction(userId),
+        getWorkoutSuggestionsAction(userId)
+    ]);
+    
     setWorkouts(fetchedWorkouts);
-    setLoadingWorkouts(false);
+
+    if (suggestionsResult.success) {
+        setSuggestions(suggestionsResult.suggestions.suggestions);
+    } else {
+        setSuggestionError(suggestionsResult.error);
+    }
+
+    setLoading(false);
   }
 
   const chartData = workouts
@@ -94,7 +107,7 @@ export default function DashboardPage() {
     }
 
 
-  if (isCheckingAuth || loadingWorkouts) {
+  if (isCheckingAuth || loading) {
     return (
       <div className="flex min-h-[calc(100vh-theme(spacing.14))] items-center justify-center">
         <Loader2 className="h-16 w-16 animate-spin text-primary" />
@@ -150,8 +163,8 @@ export default function DashboardPage() {
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
-        <Card>
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 mt-6">
+        <Card className="xl:col-span-2">
           <CardHeader>
             <CardTitle>Recent Workouts</CardTitle>
             <CardDescription>
@@ -190,7 +203,7 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent>
              {chartData.length > 0 ? (
-                <ChartContainer config={chartConfig} className="h-[250px] w-full">
+                <ChartContainer config={chartConfig} className="h-[280px] w-full">
                   <BarChart data={chartData} accessibilityLayer>
                     <CartesianGrid vertical={false} />
                     <XAxis
@@ -199,7 +212,7 @@ export default function DashboardPage() {
                       tickMargin={10}
                       axisLine={false}
                     />
-                     <YAxis tickFormatter={(value) => ['Low', 'Medium', 'High'][value - 1]} domain={[0, 3]}/>
+                     <YAxis tickFormatter={(value) => ['Low', 'Medium', 'High'][value - 1]} domain={[0, 3]} ticks={[1,2,3]}/>
                     <ChartTooltip
                       cursor={false}
                       content={<ChartTooltipContent indicator="dot" />}
@@ -208,13 +221,51 @@ export default function DashboardPage() {
                   </BarChart>
                 </ChartContainer>
             ) : (
-                <div className="flex items-center justify-center h-[250px] text-muted-foreground">
+                <div className="flex items-center justify-center h-[280px] text-muted-foreground">
                     No workout data for chart yet.
                 </div>
             )}
           </CardContent>
         </Card>
       </div>
+
+       <Card className="mt-6">
+            <CardHeader>
+                <CardTitle>Future Workout Suggestions</CardTitle>
+                <CardDescription>AI-powered recommendations based on your recent activity.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                {suggestions.length > 0 ? (
+                    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {suggestions.map((s, i) => (
+                            <div key={i} className="bg-card border rounded-lg p-4 flex flex-col">
+                                <div className="flex items-center gap-3 mb-2">
+                                    <span className="bg-primary/10 p-2 rounded-full">
+                                        <Dumbbell className="h-5 w-5 text-primary" />
+                                    </span>
+                                    <h4 className="font-semibold">{s.workoutType}</h4>
+                                </div>
+                                <p className="text-sm text-muted-foreground mb-3 flex-grow">{s.reasoning}</p>
+                                <div className="flex justify-between items-center text-sm border-t pt-3">
+                                    <Badge variant="outline" className="capitalize">{s.intensity}</Badge>
+                                    <span className="text-muted-foreground">{s.duration} min</span>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                ) : (
+                     <div className="flex flex-col items-center justify-center h-48 text-center border-2 border-dashed rounded-lg">
+                        <Lightbulb className="w-10 h-10 text-muted-foreground/50 mb-2" />
+                        <p className="font-semibold text-muted-foreground">
+                            {suggestionError ? "Couldn't generate suggestions" : "No suggestions yet"}
+                        </p>
+                        <p className="text-sm text-muted-foreground/80 max-w-xs">
+                             {suggestionError || "Log a few more workouts and your personalized suggestions will appear here."}
+                        </p>
+                    </div>
+                )}
+            </CardContent>
+        </Card>
     </div>
   );
 }

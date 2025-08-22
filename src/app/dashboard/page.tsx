@@ -28,7 +28,8 @@ import {
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { getWorkoutsAction } from "../actions";
 import { format, formatDistanceToNow, parseISO } from "date-fns";
-import type { RecoveryPlanInput } from "@/lib/types";
+import type { RecoveryPlanInput } from "@/ai/flows/generate-recovery-plan";
+
 
 type WorkoutEntry = {
     date: string;
@@ -51,18 +52,19 @@ export default function DashboardPage() {
   useEffect(() => {
     if (typeof window !== "undefined") {
       const loggedIn = localStorage.getItem("loggedIn") === "true";
-      if (!loggedIn) {
+      const userId = localStorage.getItem("userId");
+      if (!loggedIn || !userId) {
         router.replace("/login");
       } else {
         setIsCheckingAuth(false);
-        fetchWorkouts();
+        fetchWorkouts(Number(userId));
       }
     }
   }, [router]);
   
-  const fetchWorkouts = async () => {
+  const fetchWorkouts = async (userId: number) => {
     setLoadingWorkouts(true);
-    const fetchedWorkouts = await getWorkoutsAction();
+    const fetchedWorkouts = await getWorkoutsAction(userId);
     setWorkouts(fetchedWorkouts);
     setLoadingWorkouts(false);
   }

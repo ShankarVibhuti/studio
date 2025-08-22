@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import WorkoutForm from "@/components/WorkoutForm";
 import RecoveryPlan from "@/components/RecoveryPlan";
-import type { RecoveryPlanOutput } from "@/lib/types";
+import type { RecoveryPlanOutput } from "@/ai/flows/generate-recovery-plan";
 import { Dumbbell, TriangleAlert } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 
@@ -11,6 +11,16 @@ export default function Home() {
   const [plan, setPlan] = useState<RecoveryPlanOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [userId, setUserId] = useState<number | null>(null);
+
+  useEffect(() => {
+    if(typeof window !== 'undefined'){
+      const storedUserId = localStorage.getItem("userId");
+      if(storedUserId){
+        setUserId(Number(storedUserId));
+      }
+    }
+  }, []);
 
   const handleReset = () => {
     setPlan(null);
@@ -38,6 +48,7 @@ export default function Home() {
                 setIsLoading={setIsLoading}
                 setError={setError}
                 onNewPlan={handleReset}
+                userId={userId}
               />
             </CardContent>
           </Card>

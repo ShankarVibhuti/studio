@@ -18,7 +18,8 @@ const workoutFormSchema = z.object({
   feeling: z.string().min(1, "Feeling is required."),
 });
 
-type WorkoutEntry = {
+export type WorkoutEntry = {
+  userId: number;
   date: string;
   input: RecoveryPlanInput;
   plan: RecoveryPlanOutput;
@@ -26,7 +27,17 @@ type WorkoutEntry = {
 
 const workoutsFilePath = path.join(process.cwd(), 'src', 'lib', 'workouts.json');
 
-export async function getRecoveryPlanAction(data: RecoveryPlanInput) {
+const getWorkouts = (): Promise<WorkoutEntry[]> => {
+  // In a real app, this would be a database call.
+  return Promise.resolve(workouts as WorkoutEntry[]);
+}
+
+const getUsers = (): Promise<(typeof users)> => {
+  // In a real app, this would be a database call.
+  return Promise.resolve(users);
+}
+
+export async function getRecoveryPlanAction(data: RecoveryPlanInput, userId: number | null) {
   const validatedData = workoutFormSchema.safeParse(data);
 
   if (!validatedData.success) {
@@ -39,14 +50,19 @@ export async function getRecoveryPlanAction(data: RecoveryPlanInput) {
   try {
     const plan = await generateRecoveryPlan(validatedData.data);
     
-    // Save the new workout and plan
-    const newWorkout: WorkoutEntry = {
-      date: new Date().toISOString(),
-      input: validatedData.data,
-      plan: plan,
+    // Save the new workout and plan only if a user is logged in
+    if (userId) {
+      const allWorkouts = await getWorkouts();
+      const newWorkout: WorkoutEntry = {
+        userId,
+        date: new Date().toISOString(),
+        input: validatedData.data,
+        plan: plan,
+      }
+      const updatedWorkouts = [...allWorkouts, newWorkout];
+      await fs.writeFile(workoutsFilePath, JSON.stringify(updatedWorkouts, null, 2));
     }
-    const updatedWorkouts = [...workouts, newWorkout];
-    await fs.writeFile(workoutsFilePath, JSON.stringify(updatedWorkouts, null, 2));
+
 
     return { success: true, plan };
   } catch (error) {
@@ -58,10 +74,10 @@ export async function getRecoveryPlanAction(data: RecoveryPlanInput) {
   }
 }
 
-export async function getWorkoutsAction(): Promise<WorkoutEntry[]> {
-    // For this simple app, we'll return all workouts.
-    // In a real app, you'd filter by the logged-in user.
-    return workouts.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+export async function getWorkoutsAction(userId: number): Promise<WorkoutEntry[]> {
+    const allWorkouts = await getWorkouts();
+    const userWorkouts = allWorkouts.filter(w => w.userId === userId);
+    return userWorkouts.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 }
 
 
@@ -71,9 +87,10 @@ const loginSchema = z.object({
 });
 
 export async function loginAction(data: z.infer<typeof loginSchema>) {
-    const user = users.find(u => u.email === data.email && u.password === data.password);
+    const allUsers = await getUsers();
+    const user = allUsers.find(u => u.email === data.email && u.password === data.password);
     if (user) {
-        return { success: true };
+        return { success: true, userId: user.id };
     } else {
         return { success: false, error: "Invalid email or password." };
     }
@@ -85,14 +102,17 @@ const signupSchema = z.object({
 });
 
 export async function signupAction(data: z.infer<typeof signupSchema>) {
-    const userExists = users.find(u => u.email === data.email);
+    const allUsers = await getUsers();
+    const userExists = allUsers.find(u => u.email === data.email);
     if (userExists) {
         return { success: false, error: "User with this email already exists." };
     }
 
     const usersFilePath = path.join(process.cwd(), 'src', 'lib', 'users.json');
-    const newUser = { email: data.email, password: data.password };
-    const updatedUsers = [...users, newUser];
+    // simple id generation
+    const newId = allUsers.length > 0 ? Math.max(...allUsers.map(u => u.id)) + 1 : 1;
+    const newUser = { id: newId, email: data.email, password: data.password };
+    const updatedUsers = [...allUsers, newUser];
     
     try {
         await fs.writeFile(usersFilePath, JSON.stringify(updatedUsers, null, 2));

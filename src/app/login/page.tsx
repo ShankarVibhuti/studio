@@ -50,6 +50,7 @@ export default function LoginPage() {
     const result = await loginAction(data);
     if (result.success) {
       localStorage.setItem("loggedIn", "true");
+      localStorage.setItem("userId", String(result.userId));
       router.push("/dashboard");
     } else {
       setError(result.error || "An unknown error occurred.");

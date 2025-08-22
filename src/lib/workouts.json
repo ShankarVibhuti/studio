@@ -1,1 +1,34 @@
-[]
+[
+  {
+    "userId": 1,
+    "date": "2025-08-22T12:24:40.000Z",
+    "input": {
+      "workoutType": "Loose Belly Fat Core Workout",
+      "duration": 30,
+      "intensity": "high",
+      "feeling": "Pain in lower back, little exhaustion."
+    },
+    "plan": {
+      "additionalTips": [
+        "Prioritize sleep tonight. Aim for at least 7-8 hours to allow your body to repair and rebuild.",
+        "Practice mindful breathing for 5-10 minutes. Focus on your breath to reduce stress and promote relaxation."
+      ],
+      "hydrationAdvice": "Drink at least 16-20 ounces of water in the next hour to replenish fluids lost during your workout. Consider adding electrolytes to your water to help with recovery, especially given the pain in your lower back.",
+      "snackSuggestion": "Greek yogurt with berries and a sprinkle of nuts. This provides protein for muscle recovery, antioxidants to reduce inflammation, and healthy fats for sustained energy.",
+      "stretches": [
+        {
+          "description": "Lie on your back with knees bent and feet flat on the floor. Gently rotate both knees to one side, keeping your shoulders on the ground. Hold for 20-30 seconds, then repeat on the other side. This will help release tension in your lower back.",
+          "name": "Supine Spinal Twist"
+        },
+        {
+          "description": "Start on your hands and knees. Round your back towards the ceiling like a cat, tucking your chin to your chest. Then, arch your back and let your belly drop towards the floor, lifting your head and tailbone. Alternate between these two positions for 1-2 minutes.",
+          "name": "Cat-Cow Stretch"
+        },
+        {
+          "description": "Lie on your back and bring both knees to your chest. Gently rock from side to side to massage your lower back. Hold for 30-60 seconds.",
+          "name": "Knee-to-Chest Rock"
+        }
+      ]
+    }
+  }
+]

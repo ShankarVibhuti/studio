@@ -20,6 +20,7 @@ export default function Header() {
 
   const handleLogout = () => {
     localStorage.removeItem("loggedIn");
+    localStorage.removeItem("userId");
     setIsLoggedIn(false);
     router.push("/login");
   };

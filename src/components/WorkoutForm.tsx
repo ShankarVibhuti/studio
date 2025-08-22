@@ -24,12 +24,14 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Loader2 } from "lucide-react";
+import type { RecoveryPlanOutput } from "@/ai/flows/generate-recovery-plan";
 
 type WorkoutFormProps = {
-  setPlan: (plan: any) => void;
+  setPlan: (plan: RecoveryPlanOutput | null) => void;
   setIsLoading: (loading: boolean) => void;
   setError: (error: string | null) => void;
   onNewPlan: () => void;
+  userId: number | null;
 };
 
 export default function WorkoutForm({
@@ -37,6 +39,7 @@ export default function WorkoutForm({
   setIsLoading,
   setError,
   onNewPlan,
+  userId,
 }: WorkoutFormProps) {
   const form = useForm<WorkoutFormValues>({
     resolver: zodResolver(WorkoutFormSchema),
@@ -52,7 +55,7 @@ export default function WorkoutForm({
     onNewPlan();
     setIsLoading(true);
 
-    const result = await getRecoveryPlanAction(data);
+    const result = await getRecoveryPlanAction(data, userId);
 
     setIsLoading(false);
     if (result.success) {

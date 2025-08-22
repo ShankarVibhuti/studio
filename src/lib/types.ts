@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { RecoveryPlanOutput } from '@/ai/flows/generate-recovery-plan';
 
 export const WorkoutFormSchema = z.object({
   workoutType: z.string().min(3, { message: 'Workout type must be at least 3 characters.' }),
@@ -10,3 +11,6 @@ export const WorkoutFormSchema = z.object({
 export type WorkoutFormValues = z.infer<typeof WorkoutFormSchema>;
 
 export type { RecoveryPlanOutput } from '@/ai/flows/generate-recovery-plan';
+
+
+export type RecoveryPlanInput = z.infer<typeof WorkoutFormSchema>;

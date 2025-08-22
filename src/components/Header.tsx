@@ -25,6 +25,8 @@ export default function Header() {
     router.push("/login");
   };
 
+  const showAuthButtons = !isLoggedIn && pathname !== '/login' && pathname !== '/signup';
+
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-14 max-w-7xl items-center">
@@ -47,14 +49,16 @@ export default function Header() {
               Logout
             </Button>
           ) : (
-            <>
-              <Button variant="outline" asChild>
-                <Link href="/login">Login</Link>
-              </Button>
-              <Button asChild>
-                <Link href="/signup">Sign Up</Link>
-              </Button>
-            </>
+            showAuthButtons && (
+              <>
+                <Button variant="outline" asChild>
+                  <Link href="/login">Login</Link>
+                </Button>
+                <Button asChild>
+                  <Link href="/signup">Sign Up</Link>
+                </Button>
+              </>
+            )
           )}
         </div>
       </div>
